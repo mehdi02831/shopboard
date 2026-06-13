@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+    <p class="page-title" style="margin:0;">Order #{{ order.id }}</p>
+    <a href="{% url 'order_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:700px;">
+    <h2>Customer Info</h2>
+    <table>
+        <tr>
+            <td><strong>Name</strong></td>
+            <td>{{ order.customer_name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td>{{ order.customer_email }}</td>
+        </tr>
+        <tr>
+            <td><strong>Status</strong></td>
+            <td>
+                {% if order.status == 'delivered' %}
+                    <span class="badge badge-green">{{ order.status }}</span>
+                {% elif order.status == 'cancelled' %}
+                    <span class="badge badge-red">{{ order.status }}</span>
+                {% elif order.status == 'shipped' %}
+                    <span class="badge badge-blue">{{ order.status }}</span>
+                {% elif order.status == 'processing' %}
+                    <span class="badge badge-yellow">{{ order.status }}</span>
+                {% else %}
+                    <span class="badge badge-gray">{{ order.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Total</strong></td>
+            <td>${{ order.total }}</td>
+        </tr>
+        <tr>
+            <td><strong>Date</strong></td>
+            <td>{{ order.created_at|date:"M d, Y" }}</td>
+        </tr>
+    </table>
+
+    <h2 style="margin-top:24px;">Order Items</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.price }}</td>
+                <td>${{ item.quantity|multiply:item.price }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="color:#888;">No items in this order.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top:24px;">
+        <a href="{% url 'order_update_status' order.pk %}" class="btn btn-primary">Update Status</a>
+    </div>
+</div>
+{% endblock %}

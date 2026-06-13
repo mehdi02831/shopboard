@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+    <p class="page-title" style="margin:0;">📦 Products</p>
+    <a href="{% url 'product_create' %}" class="btn btn-primary">+ Add Product</a>
+</div>
+
+<div class="card">
+    <form method="get" style="margin-bottom:16px;">
+        <select name="category" onchange="this.form.submit()" style="padding:8px 12px; border-radius:8px; border:1px solid #e5e7eb; font-size:14px;">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category.name|default:"—" }}</td>
+                <td>${{ product.price }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    {% if product.is_low_stock %}
+                        <span class="badge badge-red">Low Stock</span>
+                    {% else %}
+                        <span class="badge badge-green">In Stock</span>
+                    {% endif %}
+                </td>
+                <td style="display:flex; gap:8px;">
+                    <a href="{% url 'product_edit' product.pk %}" class="btn btn-secondary">Edit</a>
+                    <a href="{% url 'product_delete' product.pk %}" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="color:#888; text-align:center;">No products yet. Add one!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

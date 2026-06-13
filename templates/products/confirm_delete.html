@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<p class="page-title">Delete Product</p>
+
+<div class="card" style="max-width:500px;">
+    <p style="margin-bottom:24px; color:#555;">
+        Are you sure you want to delete <strong>{{ product.name }}</strong>? This action cannot be undone.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display:flex; gap:12px;">
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
